@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>RFP Agentic AI</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+        }
+
+        .layout {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            background: #111827;
+            color: white;
+            padding: 20px 0;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 30px;
+        }
+
+        .menu-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .menu-item:hover {
+            background: #1f2937;
+        }
+
+        /* MAIN CONTENT */
+        .content {
+            flex-grow: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #ddd;
+            font-size: 15px;
+        }
+
+        th {
+            background: #f3f4f6;
+        }
+
+        .btn {
+            background: #4f46e5;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #4338ca;
+        }
+
+        .upload-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .empty {
+            color: #555;
+            padding: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>📄 RFP AI</h2>
+
+        <div class="menu-item" onclick="openPage('dashboardPage')">🏠 Dashboard</div>
+        <div class="menu-item" onclick="openPage('uploadPage')">📤 Upload RFP</div>
+        <div class="menu-item" onclick="openPage('rfpListPage')">📁 All RFPs</div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content">
+
+        <!-- DASHBOARD PAGE -->
+        <div id="dashboardPage" class="page">
+            <h2>Dashboard</h2>
+            <p>Welcome to the RFP Automation Platform.</p>
+        </div>
+
+        <!-- UPLOAD PAGE -->
+        <div id="uploadPage" class="page">
+            <h2>Upload RFP</h2>
+
+            <div class="upload-box">
+                <label>Select RFP File</label><br><br>
+                <input type="file" id="uploadFile" accept=".pdf,.docx"><br><br>
+
+                <button class="btn" onclick="uploadRFP()">Upload</button>
+            </div>
+        </div>
+
+        <!-- RFP LIST PAGE -->
+        <div id="rfpListPage" class="page">
+            <h2>All RFPs</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Source</th>
+                        <th>Uploaded</th>
+                        <th>Summary</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="rfpTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- RFP DETAIL VIEW -->
+        <div id="rfpDetailPage" class="page">
+            <h2 id="detailTitle">RFP Details</h2>
+
+            <!-- SUMMARY -->
+            <div class="card">
+                <div class="section-title">📄 Summary</div>
+                <div id="detailSummary" class="empty">Loading...</div>
+            </div>
+
+            <!-- AI RESULT -->
+            <div id="aiOutput" class="card" style="display:none;">
+                <h3>🤖 AI Analysis Results</h3>
+                
+                <!-- SUMMARY SECTION -->
+                <div style="margin-top: 20px;">
+                    <h4>📋 Executive Summary</h4>
+                    <div id="summarySection" style="background: #f9fafb; padding: 15px; border-radius: 8px; border-left: 4px solid #4f46e5;"></div>
+                </div>
+
+                <!-- SCOPE ITEMS TABLE -->
+                <div style="margin-top: 20px;">
+                    <h4>🎯 Scope Items</h4>
+                    <table style="width: 100%; margin-top: 10px;">
+                        <thead>
+                            <tr style="background: #f3f4f6;">
+                                <th style="text-align: left; padding: 12px;">Item</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scopeTableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- PRICING TABLE -->
+                <div style="margin-top: 20px;">
+                    <h4>💰 Pricing Breakdown</h4>
+                    <table style="width: 100%; margin-top: 10px;">
+                        <thead>
+                            <tr style="background: #f3f4f6;">
+                                <th style="text-align: left; padding: 12px;">Description</th>
+                                <th style="text-align: center; padding: 12px;">Effort (Hrs)</th>
+                                <th style="text-align: center; padding: 12px;">Complexity</th>
+                                <th style="text-align: center; padding: 12px;">Skill Required</th>
+                                <th style="text-align: right; padding: 12px;">Cost (INR)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pricingTableBody"></tbody>
+                        <tfoot>
+                            <tr style="background: #f3f4f6; font-weight: bold; border-top: 2px solid #ddd;">
+                                <td colspan="4" style="padding: 12px; text-align: right;">Total Cost:</td>
+                                <td id="totalCost" style="padding: 12px; text-align: right;">0</td>
+                            </tr>
+                            <tr style="background: #e8f5e9; font-weight: bold;">
+                                <td colspan="4" style="padding: 12px; text-align: right;">Discount (5%):</td>
+                                <td id="discountAmount" style="padding: 12px; text-align: right; color: #2e7d32;">0</td>
+                            </tr>
+                            <tr style="background: #4f46e5; color: white; font-weight: bold;">
+                                <td colspan="4" style="padding: 12px; text-align: right;">Final Price:</td>
+                                <td id="finalPrice" style="padding: 12px; text-align: right;">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- KEY POINTS -->
+                <div style="margin-top: 20px;">
+                    <h4>🔑 Key Points</h4>
+                    <ul id="keyPointsList" style="line-height: 1.8;"></ul>
+                </div>
+
+                <!-- CRITICAL REQUIREMENTS -->
+                <div style="margin-top: 20px;">
+                    <h4>⚠️ Critical Requirements</h4>
+                    <ul id="criticalReqList" style="line-height: 1.8;"></ul>
+                </div>
+
+                <button class="btn" onclick="document.getElementById('aiResultBox').style.display = document.getElementById('aiResultBox').style.display === 'none' ? 'block' : 'none'; this.innerText = this.innerText === 'View Raw JSON' ? 'Hide Raw JSON' : 'View Raw JSON'" style="margin-top: 15px; background: #6366f1;">View Raw JSON</button>
+                <pre id="aiResultBox" style="white-space: pre-wrap; display: none; background: #f3f4f6; padding: 15px; border-radius: 8px; max-height: 300px; overflow-y: auto; margin-top: 10px;"></pre>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- FRONTEND LOGIC -->
+<script>
+    function openPage(pageId) {
+        document.querySelectorAll(".page").forEach(p => p.style.display = "none");
+        document.getElementById(pageId).style.display = "block";
+
+        if (pageId === "rfpListPage") loadRFPList();
+    }
+
+    openPage("dashboardPage");
+
+    async function uploadRFP() {
+        const fileInput = document.getElementById("uploadFile");
+
+        if (!fileInput.files.length) {
+            alert("Please select a file first!");
+            return;
+        }
+
+        let form = new FormData();
+        form.append("file", fileInput.files[0]);
+
+        const res = await fetch("http://127.0.0.1:8000/rfp/upload", {
+            method: "POST",
+            body: form
+        });
+
+        alert("Uploaded Successfully!");
+    }
+
+    async function loadRFPList() {
+        const res = await fetch("http://127.0.0.1:8000/rfp/");
+        const list = await res.json();
+
+        const tbody = document.getElementById("rfpTableBody");
+        tbody.innerHTML = "";
+
+        list.forEach(r => {
+            const summaryText = r.summary ? r.summary.substring(0, 35) + "..." : "...";
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><a href="#" onclick="openRFPDetail(${r.id}); return false;">${r.title}</a></td>
+                    <td>${r.source}</td>
+                    <td>${r.uploaded_at || "--"}</td>
+                    <td>${summaryText}</td>
+                    <td>
+                        <button class="btn" onclick="runOrchestrator()">Run AI</button>
+                        <button class="btn" style="background: #dc2626;" onclick="deleteRFP(${r.id})">Delete</button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    let currentRFP = null;
+
+    async function openRFPDetail(id) {
+        openPage("rfpDetailPage");
+
+        const res = await fetch(`http://127.0.0.1:8000/rfp/${id}`);
+        const r = await res.json();
+        currentRFP = r;
+
+        document.getElementById("detailTitle").innerText = r.title;
+        document.getElementById("detailSummary").innerText = r.summary || "No summary available";
+        
+        // Automatically load AI analysis
+        await runOrchestrator();
+    }
+
+    async function runOrchestrator() {
+        const res = await fetch("http://127.0.0.1:8000/agentic/run");
+        const data = await res.json();
+
+        // Check if there's an error
+        if (data.error) {
+            alert("Error: " + data.error);
+            return;
+        }
+
+        // Display summary
+        const summary = data.summary || {};
+        const summaryHtml = `
+            <strong>${summary.summary_text || 'No summary available'}</strong><br><br>
+            <small><strong>Timeline:</strong> ${summary.estimated_timeline || 'Not determined'}</small><br>
+            <small><strong>Complexity:</strong> ${summary.complexity || 'Unknown'}</small><br>
+            <small><strong>Business Opportunity:</strong> ${summary.business_opportunity || 'N/A'}</small>
+        `;
+        document.getElementById("summarySection").innerHTML = summaryHtml;
+
+        // Populate Scope Items Table
+        const scopeBody = document.getElementById("scopeTableBody");
+        scopeBody.innerHTML = "";
+        (data.scope_items || []).forEach((item, idx) => {
+            const row = `<tr style="border-bottom: 1px solid #ddd;">
+                <td style="padding: 12px;">${idx + 1}. ${item}</td>
+            </tr>`;
+            scopeBody.innerHTML += row;
+        });
+
+        // Populate Pricing Table
+        const pricingBody = document.getElementById("pricingTableBody");
+        pricingBody.innerHTML = "";
+        (data.pricing_items || []).forEach((item) => {
+            const row = `<tr style="border-bottom: 1px solid #ddd;">
+                <td style="padding: 12px;">${item.description}</td>
+                <td style="text-align: center; padding: 12px;">${item.effort_hours || 0}</td>
+                <td style="text-align: center; padding: 12px;">
+                    <span style="background: ${item.complexity === 'High' ? '#fecaca' : item.complexity === 'Medium' ? '#fcd34d' : '#bbf7d0'}; 
+                                 padding: 4px 8px; border-radius: 4px; font-size: 12px;">
+                        ${item.complexity || 'N/A'}
+                    </span>
+                </td>
+                <td style="text-align: center; padding: 12px;">${item.skill || 'N/A'}</td>
+                <td style="text-align: right; padding: 12px;">₹${(item.cost || 0).toLocaleString('en-IN')}</td>
+            </tr>`;
+            pricingBody.innerHTML += row;
+        });
+
+        // Update totals
+        const totalCost = data.total_cost || 0;
+        const discount = data.discount || 0;
+        const discountAmount = totalCost * discount;
+        const finalPrice = data.final_price || (totalCost - discountAmount);
+
+        document.getElementById("totalCost").innerText = "₹" + totalCost.toLocaleString('en-IN');
+        document.getElementById("discountAmount").innerText = "₹" + Math.round(discountAmount).toLocaleString('en-IN');
+        document.getElementById("finalPrice").innerText = "₹" + Math.round(finalPrice).toLocaleString('en-IN');
+
+        // Populate Key Points
+        const keyPointsList = document.getElementById("keyPointsList");
+        keyPointsList.innerHTML = "";
+        (summary.key_points || []).forEach((point) => {
+            const li = `<li>${point}</li>`;
+            keyPointsList.innerHTML += li;
+        });
+
+        // Populate Critical Requirements
+        const criticalReqList = document.getElementById("criticalReqList");
+        criticalReqList.innerHTML = "";
+        (summary.critical_requirements || []).forEach((req) => {
+            const li = `<li>${req}</li>`;
+            criticalReqList.innerHTML += li;
+        });
+
+        // Store raw JSON for viewing
+        document.getElementById("aiResultBox").innerText = JSON.stringify(data, null, 2);
+
+        // Show the output section
+        document.getElementById("aiOutput").style.display = "block";
+    }
+
+    async function deleteRFP(id) {
+        if (!confirm("Are you sure you want to delete this RFP?")) {
+            return;
+        }
+
+        try {
+            const res = await fetch(`http://127.0.0.1:8000/rfp/${id}`, {
+                method: "DELETE"
+            });
+
+            if (res.ok) {
+                alert("RFP deleted successfully!");
+                loadRFPList();
+            } else {
+                alert("Failed to delete RFP");
+            }
+        } catch (error) {
+            alert("Error deleting RFP: " + error);
+        }
+    }
+</script>
+
+</body>
+</html>

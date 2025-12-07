@@ -1,0 +1,23 @@
+[
+    {
+        "sku": "APC-110",
+        "description": "1.1kV Aluminium Armoured Cable",
+        "conductor": "Aluminium",
+        "cores": 3,
+        "area": "10 sqmm"
+    },
+    {
+        "sku": "APC-240",
+        "description": "1.1kV Copper Unarmoured Cable",
+        "conductor": "Copper",
+        "cores": 4,
+        "area": "240 sqmm"
+    },
+    {
+        "sku": "APC-400",
+        "description": "1.1kV XLPE Cable",
+        "conductor": "Copper",
+        "cores": 3,
+        "area": "400 sqmm"
+    }
+]

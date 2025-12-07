@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env/
+backend/app/venv/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Database files
+*.db
+*.sqlite3
+rfp.db
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Uploads
+uploads/
+backend/app/uploads/
+
+# Misc
+*.bak
+*.swp
